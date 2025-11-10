@@ -1,5 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
+import tokenRouter from "./routes/token.js";
 
 dotenv.config();
 const app = express();
@@ -12,6 +13,8 @@ app.get("/", (req, res) => {
 app.get("/health", (req, res) => {
     res.json({ ok: true, timestamp: new Date().toISOString() });
 });
+
+app.use("/v1/token", tokenRouter);
 
 app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`)
