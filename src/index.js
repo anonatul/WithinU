@@ -39,7 +39,7 @@ app.get("/v1/rooms", async (req, res) => {
     try {
         const result = await client.query("SELECT * FROM rooms");
         console.log(result);
-        res.status(201).json(result.rows);
+        res.status(200).json(result.rows);
     } catch (error) {
         console.error("Error executing error", error);
     } finally {
