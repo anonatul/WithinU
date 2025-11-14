@@ -7,7 +7,7 @@ const secretKey = `${process.env.JWT_SECRET}`;
 
 router.post("/anon", (req, res) => {
     const anon_id = uuidv4();
-    const token = jwt.sign({ anon_id }, secretKey, { expiresIn: process.env.TOKEN_EXPIRES_IN });
+    const token = jwt.sign({ anon_id }, secretKey);
     return res.status(201).json({ anon_token: token });
 });
 
