@@ -39,7 +39,7 @@ app.use("/v1/token", tokenRouter);
 app.get("/v1/rooms", async (req, res) => {
     try {
         const result = await client.query("SELECT id, name FROM rooms ORDER BY created_at");
-        if(result.rowCount === 0) return res.status(204).json("No Rooms are there!!");
+        if (result.rowCount === 0) return res.status(204).json("No Rooms are there!!");
         res.status(200).json(result.rows);
     } catch (error) {
         console.error("Error executing error", error);
@@ -48,17 +48,31 @@ app.get("/v1/rooms", async (req, res) => {
 
 app.get("/v1/messages", async (req, res) => {
     const roomID = req.query.room_id;
-    if(!roomID) return res.status(400).json("Bad Request");
+    const after = req.query.after;
+                               
+    if (!roomID) return res.status(400).json("Bad Request");
     try {
-        const result = await client.query("SELECT text, created_at FROM messages WHERE room_id = ($1) LIMIT 10", [roomID]);
-        res.status(200).json(result.rows);
+        
+        const exists = (await client.query("SELECT EXISTS (SELECT 1 FROM rooms WHERE id = ($1))", [roomID])).rows[0].exists;
+        if (!exists) return res.status(404).json({ "error": "room not found" });
+        
+        
+        if (!after) {
+            const result = await client.query("SELECT text, created_at FROM ( SELECT text, created_at FROM messages WHERE room_id = $1 ORDER BY created_at DESC LIMIT 50) sub ORDER BY created_at ASC; ", [roomID]);
+            res.status(200).json(result.rows);
+        } else {
+            if(isNaN(Date.parse(after))) return res.status(400).json({ error: 'invalid after timestamp' });
+            const result = await client.query("SELECT text, created_at FROM messages WHERE room_id = ($1) AND created_at > ($2) ORDER BY created_at ASC;", [roomID, after]);
+            res.status(200).json(result.rows)
+        }
     } catch (error) {
+        res.status(500).json({ error: 'internal server error' });
         console.error("Error executing error", error);
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`Server listening on port ${PORT}`)
+    console.log(`Server listening on port ${PORT}`);
 });
 
 connectDB();
