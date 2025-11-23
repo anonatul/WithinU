@@ -3,7 +3,7 @@ import { query } from "../config/db.js";
 const MAX_MESSAGES = process.env.MAX_MESSAGES;
 
 export async function fetchMessages(roomID, after) {
-    if(!after) {
+    if (!after) {
         const sql = `
         SELECT text, created_at
         FROM (
@@ -31,4 +31,16 @@ export async function fetchMessages(roomID, after) {
 
         return rows;
     }
+};
+
+export async function writeMessage(roomID, anonID, text) {
+    const sql = `
+    INSERT INTO messages (room_id, anon_id, text)
+    VALUES ($1, $2, $3)
+    RETURNING id, created_at;
+    `;
+
+    const { rows } = await query(sql, [roomID, anonID, text]);
+
+    return rows;
 }

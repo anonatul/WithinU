@@ -11,4 +11,18 @@ export async function getMessages(req, res) {
         console.error("messages.controller#getMessages error", err);
         return res.status(500).json({ error: "internal server error" });
     }
-}
+};
+
+export async function postMessages(req, res) {
+    const { room_id } = req.body;
+    const anon_id = req.anon_id;
+    const { text } = req.body;
+    
+    try {
+        const rows = await messagesService.writeMessage(room_id, anon_id, text);
+        return res.status(201).json(rows);
+    } catch (error) {
+        console.error("messages.controller#getMessages error", error);
+        return res.status(500).json({ error: "from internal server error" });
+    }
+};
