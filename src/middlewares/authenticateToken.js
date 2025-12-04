@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { verifyToken } from "../utils/jwt.js";
 
 export async function authenticateToken(req, res, next) {
     const JWT_SECRET = process.env.JWT_SECRET;
@@ -10,9 +10,10 @@ export async function authenticateToken(req, res, next) {
     if(!token) return res.status(401).json({ error: "unauthorized" });
 
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
+        const decoded = verifyToken(token);
         const anon_id = decoded.anon_id;
         if(!anon_id) return res.status(401).json({ error: "unauthorized" });
+        if(!decoded.geo_verified) return res.status(403).json({ error: "forbidden" });
         req.anon_id = anon_id;
         next();
     } catch (error) {
