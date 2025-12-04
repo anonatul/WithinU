@@ -31,7 +31,8 @@ router.post("/geo", async (req, res) => {
 
         return res.status(201).json({ anon_token: token });
     } catch (error) {
-        console.log(error);
+        console.error("POST /v1/token/geo error:", error);
+    return res.status(500).json({ error: "internal server error" });
     }
 });
 
