@@ -3,7 +3,7 @@ import { validateRoom } from "../middlewares/validateRoom.js";
 import { getMessages, postMessages } from "../controllers/messages.controller.js";
 import { authenticateToken } from "../middlewares/authenticateToken.js";
 import { validatePostBody } from "../middlewares/validatePost.js";
-import { rateLimitMessages } from "../middlewares/rateLimitGeo.js";
+import { rateLimitMessages } from "../middlewares/rateLimitMessages.js";
 
 const router = express.Router();
 
