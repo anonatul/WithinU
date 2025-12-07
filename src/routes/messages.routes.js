@@ -3,10 +3,11 @@ import { validateRoom } from "../middlewares/validateRoom.js";
 import { getMessages, postMessages } from "../controllers/messages.controller.js";
 import { authenticateToken } from "../middlewares/authenticateToken.js";
 import { validatePostBody } from "../middlewares/validatePost.js";
+import { rateLimitMessages } from "../middlewares/rateLimitGeo.js";
 
 const router = express.Router();
 
 router.get("/", validateRoom, getMessages);
-router.post("/", authenticateToken, validatePostBody, postMessages);
+router.post("/", authenticateToken, rateLimitMessages, validatePostBody, postMessages);
 
 export default router;
