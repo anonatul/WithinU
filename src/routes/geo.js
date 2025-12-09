@@ -2,11 +2,11 @@ import express from "express";
 import { query } from "../config/db.js";
 import { signGeoToken } from "../utils/jwt.js";
 import crypto from "crypto";
-import { rateLimitMessages } from "../middlewares/rateLimitMessages.js";
+import { rateLimitGeo } from "../middlewares/rateLimitGeo.js";
 
 const router = express.Router();
 
-router.post("/geo", rateLimitMessages, async (req, res) => {
+router.post("/geo", rateLimitGeo, async (req, res) => {
     const { lat, lon } = req.body;
     if (typeof lat !== "number" || typeof lon !== "number") {
         return res.status(400).json({ error: "bad request", detail: "lat and lon required as numbers" });
