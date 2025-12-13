@@ -1,7 +1,7 @@
 import redis from "../config/redis.js";
 const MESSAGE_CAPACITY = 3;
 const MESSAGE_REFILL_MS = 10_000;
-const MESSAGE_TTL_MS = Number(process.env.GEO_BUCKET_TTL_MS || 60 * 60 * 1000);
+const MESSAGE_TTL_MS = Number(process.env.MESSAGE_BUCKET_TTL_MS || 60 * 60 * 1000);
 
 export async function rateLimitGeo(req, res, next) {
     try {

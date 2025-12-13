@@ -5,7 +5,7 @@ const GEO_TTL_MS = Number(process.env.GEO_BUCKET_TTL_MS || 60 * 60 * 1000);
 
 export async function rateLimitGeo(req, res, next) {
     try {
-        const deviceId = req.body.device_id || "anon-pc";
+        const deviceId = req.body.device_id || req.ip;
         const cacheKey = `bucket:geo:${deviceId}`;
         const now = Date.now();
 
