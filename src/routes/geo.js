@@ -2,7 +2,7 @@ import express from "express";
 import { query } from "../config/db.js";
 import { signGeoToken } from "../utils/jwt.js";
 import crypto from "crypto";
-import { rateLimitGeo } from "../middlewares/rateLimitGeo.js";
+import { rateLimitGeo } from "../middlewares/rateLimitGeoRedis.js";
 
 const router = express.Router();
 
