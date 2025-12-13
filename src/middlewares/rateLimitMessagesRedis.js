@@ -5,8 +5,8 @@ const MESSAGE_TTL_MS = Number(process.env.MESSAGE_BUCKET_TTL_MS || 60 * 60 * 100
 
 export async function rateLimitGeo(req, res, next) {
     try {
-        const deviceId = req.anon_id;
-        const cacheKey = `bucket:msg:${deviceId}`;
+        const anonId = req.anon_id;
+        const cacheKey = `bucket:msg:${anonId}`;
         const now = Date.now();
 
         const result = await redis.consumeToken(
