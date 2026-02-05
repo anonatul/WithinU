@@ -28,10 +28,14 @@ function App() {
 
   if (geoState !== GEO_STATES.VERIFIED) {
     return (
-      <GeoGate
-        geoState={geoState}
-        verifyGeo={verifyGeo}
-      />
+      <>
+        <GeoGate
+          geoState={geoState}
+          verifyGeo={verifyGeo}
+        />
+
+
+      </>
     )
   }
 
