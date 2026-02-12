@@ -1,4 +1,5 @@
 import * as roomsService from "../services/room.service.js";
+import sanitizeHtml from "sanitize-html";
 
 export async function validatePostBody(req, res, next) {
 
@@ -9,6 +10,9 @@ export async function validatePostBody(req, res, next) {
     if (!text || typeof text !== "string") return res.status(400).json({ error: "bad request", detail: "text is required and must be a string" });
     if (text.length < 1 || text.length > 280) return res.status(400).json({ error: "bad request", detail: "text length should be between 1 and 280" });
     
+    // Sanitize input: remove all HTML tags and attributes
+    req.body.text = sanitizeHtml(req.body.text, { allowedTags: [], allowedAttributes: {} });
+
     try {
         const exists = await roomsService.roomExists(room_id);
         if (!exists) return res.status(404).json({ error: "room not found" });
