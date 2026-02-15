@@ -7,6 +7,7 @@ import redis from './config/redis.js';
 import geoRouter from "./routes/geo.js";
 import roomsRouter from "./routes/rooms.routes.js";
 import messagesRouter from "./routes/messages.routes.js";
+import errorHandler from "./middlewares/errorHandler.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,6 +27,11 @@ app.get("/health", (req, res) => res.json({ ok: true, timestamp: new Date().toIS
 app.use("/v1/token", geoRouter);
 app.use("/v1/rooms", roomsRouter);
 app.use("/v1/messages", messagesRouter);
+
+app.get("/error-test", (req, res, next) => {
+  next(new Error("Test error!"));
+});
+app.use(errorHandler);
 
 // Graceful Shutdown
 const server = app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));
