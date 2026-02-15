@@ -27,10 +27,6 @@ app.get("/health", (req, res) => res.json({ ok: true, timestamp: new Date().toIS
 app.use("/v1/token", geoRouter);
 app.use("/v1/rooms", roomsRouter);
 app.use("/v1/messages", messagesRouter);
-
-app.get("/error-test", (req, res, next) => {
-  next(new Error("Test error!"));
-});
 app.use(errorHandler);
 
 // Graceful Shutdown
