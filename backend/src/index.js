@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import cors from "cors";
+import morgan from "morgan";
 import express from "express";
 import pool from './config/db.js';
 import redis from './config/redis.js';
@@ -10,6 +11,7 @@ import messagesRouter from "./routes/messages.routes.js";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.use(morgan("combined"));
 app.use(express.json());
 app.use(cors({
   origin: "http://localhost:5173",
