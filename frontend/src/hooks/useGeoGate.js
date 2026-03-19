@@ -1,9 +1,11 @@
 import { useState, useRef } from "react";
 import fetchToken from "../api/geo.js";
+import { claimUsername } from "../api/username.js";
 
 export const GEO_STATES = Object.freeze({
     IDLE: "idle",
     VERIFYING: "verifying",
+    CHOOSING_USERNAME: "choosingUsername",
     VERIFIED: "verified",
     DENIED: "denied",
     RATE_LIMITED: "rateLimited",
@@ -55,7 +57,7 @@ function useGeoGate(token, setToken) {
                     const data = await response.json();
                     const anon_token = data.anon_token;
                     setToken(anon_token);
-                    setGeoState(GEO_STATES.VERIFIED);
+                    setGeoState(GEO_STATES.CHOOSING_USERNAME);
                     break;
                 }
 
@@ -92,7 +94,26 @@ function useGeoGate(token, setToken) {
             setGeoState(GEO_STATES.IDLE);
         }
     }
-    return { geoState, setGeoState, verifyGeo };
+
+    async function submitUsername(token, username) {
+        try {
+            const res = await claimUsername(token, username);
+            const data = await res.json();
+
+            if (res.status === 201) {
+                setToken(data.token);
+                setGeoState(GEO_STATES.VERIFIED);
+                return { ok: true, username: data.username };
+            }
+
+            // 409 = taken, 400 = validation error
+            return { ok: false, error: data.error || "something went wrong" };
+        } catch {
+            return { ok: false, error: "network error" };
+        }
+    }
+
+    return { geoState, setGeoState, verifyGeo, submitUsername };
 }
 
 export default useGeoGate;

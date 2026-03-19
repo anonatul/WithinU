@@ -1,4 +1,4 @@
-const ROOMS_URL =  `${import.meta.env.VITE_API_BASE_URL}/rooms`;
+const ROOMS_URL = `${import.meta.env.VITE_API_BASE_URL}/rooms`;
 
 const fetchRooms = async (token) => {
     try {
@@ -16,6 +16,4 @@ const fetchRooms = async (token) => {
 }
 
 export default fetchRooms;
-
-
 
