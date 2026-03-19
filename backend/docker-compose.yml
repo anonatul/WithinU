@@ -4,19 +4,42 @@ services:
     image: postgis/postgis:16-3.4
     container_name: withinu-postgis
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: anon
-      POSTGRES_DB: withinu
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-anon}
+      POSTGRES_DB: ${POSTGRES_DB:-withinu}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
-  redis:
-    image: redis:7
-    container_name: withinu-redis
+  backend:
+    build: .
+    container_name: withinu-backend
+    env_file: .env
+    environment:
+      PGHOST: postgres
+      CORS_ORIGIN: http://localhost
     ports:
-      - "6379:6379"
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_API_BASE_URL: http://localhost/v1
+    container_name: withinu-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
 
 volumes:
   pgdata:

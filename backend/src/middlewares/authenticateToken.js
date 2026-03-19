@@ -13,6 +13,7 @@ export async function authenticateToken(req, res, next) {
         if(!anon_id) return res.status(401).json({ error: "unauthorized" });
         if(!decoded.geo_verified) return res.status(403).json({ error: "forbidden" });
         req.anon_id = anon_id;
+        req.username = decoded.username || null;
         req.tokenPayload = decoded;
         next();
     } catch (error) {
