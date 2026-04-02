@@ -11,31 +11,24 @@ export async function getMessages(req, res) {
         console.error("messages.controller#getMessages error", err);
         return res.status(500).json({ error: "internal server error" });
     }
-};
+}
 
 export async function postMessages(req, res) {
     const room_id = req.body.room_id.trim();
     const text = req.body.text.trim();
-    const anon_id = req.anon_id;
-    const username = req.username;
-
-    if (!anon_id) 
-    return res.status(401).json({ error: "unauthorized" });
-
-    if (!username)
-    return res.status(403).json({ error: "username required" });
+    const { anon_id, username } = req;
 
     try {
         const [row] = await messagesService.writeMessage(room_id, anon_id, username, text);
 
-        // Broadcast to all Socket.IO clients in this room
+        // Broadcast to everyone in the room via Socket.IO
         try {
             getIO().to(room_id).emit("new_message", row);
-        } catch { /* socket not ready — fallback to polling */ }
+        } catch { /* socket not ready — clients fall back to polling */ }
 
         return res.status(201).json(row);
     } catch (error) {
         console.error("messages.controller#postMessages error", error);
         return res.status(500).json({ error: "internal server error" });
     }
-};
+}

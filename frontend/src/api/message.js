@@ -1,25 +1,21 @@
 const BASE = import.meta.env.VITE_API_BASE_URL;
 
-const getMessages = async (roomID, token, after) => {
-    let url = `${BASE}/messages?room_id=${roomID}`;
+export const getMessages = (roomId, token, after) => {
+    let url = `${BASE}/messages?room_id=${roomId}`;
     if (after) url += `&after=${encodeURIComponent(after)}`;
-
-    const response = await fetch(url, {
+    return fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
     });
-    return response;
 };
 
-export const postMessage = async (roomID, token, message) => {
-    const response = await fetch(`${BASE}/messages?room_id=${roomID}`, {
+export const postMessage = (roomId, token, text) =>
+    fetch(`${BASE}/messages?room_id=${roomId}`, {
         method: "POST",
         headers: {
-            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ room_id: roomID, text: message }),
+        body: JSON.stringify({ room_id: roomId, text }),
     });
-    return response;
-};
 
 export default getMessages;
