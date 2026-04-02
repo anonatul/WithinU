@@ -7,13 +7,20 @@ import Rooms from './components/Rooms'
 
 function App() {
   const [token, setToken] = useState(() => {
-    const savedToken = localStorage.getItem("token");
-    return savedToken ? JSON.parse(savedToken) : null;
+    const raw = localStorage.getItem("token");
+    if (!raw) return null;
+
+    if (raw.startsWith('"') && raw.endsWith('"')) {
+      const cleaned = raw.slice(1, -1);
+      localStorage.setItem("token", cleaned);
+      return cleaned;
+    }
+    return raw;
   });
 
   useEffect(() => {
     if (token) {
-      localStorage.setItem("token", JSON.stringify(token));
+      localStorage.setItem("token", token);
     } else {
       localStorage.removeItem("token")
     }
@@ -23,6 +30,7 @@ function App() {
   const { socket, connected } = useSocket(geoState === GEO_STATES.VERIFIED ? token : null);
 
   function handleUnauthorized() {
+    setToken(null);
     setGeoState(GEO_STATES.IDLE);
   }
 

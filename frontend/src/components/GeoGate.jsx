@@ -2,6 +2,29 @@ import { useState } from "react";
 import { GEO_STATES } from "../hooks/useGeoGate";
 
 const GeoGate = ({ geoState, verifyGeo, submitUsername }) => {
+  /* ── Returning user: silently re-checking location ──── */
+  if (geoState === GEO_STATES.REVALIDATING) {
+    return (
+      <div className="w-full max-w-sm">
+        <div className="bg-mantle border border-surface-2 rounded-2xl overflow-hidden">
+          <div className="h-1 bg-linear-to-r from-mauve via-blue to-sapphire animate-pulse" />
+          <div className="p-7 space-y-4 text-center">
+            <div className="mx-auto w-14 h-14 rounded-2xl bg-linear-to-br from-mauve to-blue flex items-center justify-center">
+              <span className="text-xl font-extrabold text-crust tracking-tighter">W</span>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-lg font-bold text-text">welcome back!</h2>
+              <p className="text-subtext-0 text-sm">checking your location…</p>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-5 h-5 border-2 border-mauve/30 border-t-mauve rounded-full animate-spin" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const isLoading = geoState === GEO_STATES.VERIFYING;
   const isDisabled = isLoading || geoState === GEO_STATES.RATE_LIMITED;
 
