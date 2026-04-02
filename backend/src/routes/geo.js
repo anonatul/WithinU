@@ -28,7 +28,7 @@ router.post("/geo", rateLimitGeo, async (req, res) => {
 
         const anon_id = crypto.randomUUID();
         const token = signGeoToken(anon_id);
-        
+
         return res.status(201).json({ anon_token: token });
     } catch (error) {
         console.error("POST /v1/token/geo error:", error);

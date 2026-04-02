@@ -12,14 +12,14 @@ function getGreeting() {
 }
 
 const ACCENTS = [
-  { bg: "bg-mauve/15", border: "border-mauve/30", dot: "bg-mauve" },
-  { bg: "bg-blue/15", border: "border-blue/30", dot: "bg-blue" },
-  { bg: "bg-sapphire/15", border: "border-sapphire/30", dot: "bg-sapphire" },
-  { bg: "bg-teal/15", border: "border-teal/30", dot: "bg-teal" },
-  { bg: "bg-green/15", border: "border-green/30", dot: "bg-green" },
-  { bg: "bg-peach/15", border: "border-peach/30", dot: "bg-peach" },
-  { bg: "bg-pink/15", border: "border-pink/30", dot: "bg-pink" },
-  { bg: "bg-flamingo/15", border: "border-flamingo/30", dot: "bg-flamingo" },
+    { bg: "bg-mauve/15", border: "border-mauve/30", dot: "bg-mauve" },
+    { bg: "bg-blue/15", border: "border-blue/30", dot: "bg-blue" },
+    { bg: "bg-sapphire/15", border: "border-sapphire/30", dot: "bg-sapphire" },
+    { bg: "bg-teal/15", border: "border-teal/30", dot: "bg-teal" },
+    { bg: "bg-green/15", border: "border-green/30", dot: "bg-green" },
+    { bg: "bg-peach/15", border: "border-peach/30", dot: "bg-peach" },
+    { bg: "bg-pink/15", border: "border-pink/30", dot: "bg-pink" },
+    { bg: "bg-flamingo/15", border: "border-flamingo/30", dot: "bg-flamingo" },
 ];
 
 const Rooms = ({ token, socket, connected, onUnauthorized }) => {
