@@ -27,6 +27,11 @@ function getLocation() {
     });
 }
 
+function getBypassCodeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("bypass_code") || null;
+}
+
 /**
  * Figure out the right starting state from whatever's in localStorage.
  *
@@ -69,7 +74,8 @@ export default function useGeoGate(token, setToken) {
         (async () => {
             try {
                 const { lat, lon } = await getLocation();
-                const res = await fetchToken(lat, lon);
+                const bypass_code = getBypassCodeFromUrl();
+                const res = await fetchToken(lat, lon, bypass_code);
                 if (cancelled) return;
 
                 if (res.status === 403) {
@@ -101,16 +107,32 @@ export default function useGeoGate(token, setToken) {
 
         setGeoState(GEO_STATES.VERIFYING);
 
+        const bypass_code = getBypassCodeFromUrl();
+
         let lat, lon;
         try {
             ({ lat, lon } = await getLocation());
         } catch {
+            // If location is unavailable, still allow trusted testers via bypass code.
+            if (bypass_code) {
+                try {
+                    const res = await fetchToken(null, null, bypass_code);
+                    if (res.status === 201) {
+                        const { anon_token } = await res.json();
+                        setToken(anon_token);
+                        setGeoState(GEO_STATES.CHOOSING_USERNAME);
+                        return;
+                    }
+                } catch {
+                    // Fall through to location error state.
+                }
+            }
             setGeoState(GEO_STATES.LOCATION_ERROR);
             return;
         }
 
         try {
-            const res = await fetchToken(lat, lon);
+            const res = await fetchToken(lat, lon, bypass_code);
 
             switch (res.status) {
                 case 201: {
