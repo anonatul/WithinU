@@ -1,4 +1,7 @@
-import 'dotenv/config';
+try {
+  await import('dotenv/config');
+} catch {}
+
 import { createServer } from "http";
 import app from './app.js';
 import pool from './config/db.js';

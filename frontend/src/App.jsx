@@ -1,5 +1,5 @@
 import { GEO_STATES } from './hooks/useGeoGate';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import useGeoGate from './hooks/useGeoGate';
 import useSocket from './hooks/useSocket';
 import GeoGate from './components/GeoGate';
@@ -9,7 +9,7 @@ function App() {
   const [token, setToken] = useState(() => {
     const raw = localStorage.getItem("token");
     if (!raw) return null;
-
+    // Fix legacy bug: old code used JSON.stringify which wraps in extra quotes
     if (raw.startsWith('"') && raw.endsWith('"')) {
       const cleaned = raw.slice(1, -1);
       localStorage.setItem("token", cleaned);
@@ -18,21 +18,22 @@ function App() {
     return raw;
   });
 
+  // Keep localStorage in sync with token state
   useEffect(() => {
     if (token) {
       localStorage.setItem("token", token);
     } else {
-      localStorage.removeItem("token")
+      localStorage.removeItem("token");
     }
   }, [token]);
 
   const { geoState, setGeoState, verifyGeo, submitUsername } = useGeoGate(token, setToken);
   const { socket, connected } = useSocket(geoState === GEO_STATES.VERIFIED ? token : null);
 
-  function handleUnauthorized() {
+  const handleUnauthorized = useCallback(() => {
     setToken(null);
     setGeoState(GEO_STATES.IDLE);
-  }
+  }, [setGeoState]);
 
   if (geoState !== GEO_STATES.VERIFIED) {
     return (

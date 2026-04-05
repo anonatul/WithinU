@@ -1,19 +1,8 @@
-const ROOMS_URL = `${import.meta.env.VITE_API_BASE_URL}/rooms`;
+const BASE = import.meta.env.VITE_API_BASE_URL;
 
-const fetchRooms = async (token) => {
-    try {
-        const response = await fetch(ROOMS_URL, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            },
-        });
-        
-        return response;
-    } catch (error) {
-        console.error("Error fetching rooms:", error);
-        throw new Error("Error fetching rooms:", error);
-    }
-}
+const fetchRooms = (token) =>
+    fetch(`${BASE}/rooms`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
 
 export default fetchRooms;
-
